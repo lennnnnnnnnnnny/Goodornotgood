@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Good or Not Good</title>
+<meta name="claude:search" content="A one-box verdict machine. Type any person, show, song, food or thing and it answers with a single word, Good or Not Good. Big bold minimalist look with a green or red result. Similar to a magic 8-ball or an argument settler.">
+<style>
+:root{--bg:#faf7f2;--fg:#1c1b1a;--muted:#8a847b;--good:#1f9d55;--bad:#d6352f;--card:#fff;--line:#e4ded4}
+@media(prefers-color-scheme:dark){:root{--bg:#161514;--fg:#f4f1ec;--muted:#8d877e;--good:#3ddc84;--bad:#ff6a5f;--card:#201f1d;--line:#34312d}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+main{width:100%;max-width:480px}
+h1{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 20px;font-weight:600}
+form{display:flex;gap:8px}
+input{flex:1;min-width:0;font:inherit;font-size:18px;padding:14px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);outline:none}
+input:focus{border-color:var(--fg)}
+button{font:inherit;font-size:16px;font-weight:600;padding:0 20px;border-radius:12px;border:0;background:var(--fg);color:var(--bg);cursor:pointer}
+button:active{transform:scale(.97)}
+</style>
+<style>
+#out{margin-top:44px;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#subject{font-size:15px;color:var(--muted);margin-bottom:6px;max-width:100%;overflow-wrap:anywhere}
+#verdict{font-size:clamp(52px,16vw,88px);font-weight:900;line-height:1;letter-spacing:-.03em}
+#verdict.good{color:var(--good)}
+#verdict.bad{color:var(--bad)}
+#verdict.pop{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+<h1>Good or Not Good</h1>
+<main>
+<form id="f" autocomplete="off">
+<input id="q" type="text" placeholder="A person, show, song, food..." aria-label="Thing to judge" maxlength="200" autofocus>
+<button type="submit">Judge</button>
+</form>
+<div id="out" aria-live="polite"><div id="subject"></div><div id="verdict"></div></div>
+</main>
+<script>
+function norm(s){return s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()}
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,0x5bd1e995);h^=h>>>15;return h>>>0}
+var f=document.getElementById("f"),q=document.getElementById("q"),sub=document.getElementById("subject"),v=document.getElementById("verdict");
+f.addEventListener("submit",function(e){
+e.preventDefault();
+var raw=q.value.trim(),n=norm(raw);
+if(!n){return}
+var good=hash(n)%2===0;
+sub.textContent=raw;
+v.className=""; void v.offsetWidth;
+v.textContent=good?"Good":"Not good";
+v.className=(good?"good":"bad")+" pop";
+q.select();
+});
+</script>
+</body>
+</html>
